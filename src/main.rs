@@ -3,7 +3,7 @@ use std::io::{Read, Write, stdin, stdout};
 use std::process::exit;
 use std::{env, process};
 
-use witsshell_rust::ShellMode;
+use witsshell_rust::{ShellMode, run};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -33,7 +33,12 @@ fn main() {
             file.read_to_string(&mut contents)
                 .expect("[!] Something went wrong while reading file");
 
-            println!("{}", contents);
+            for line in contents.split('\n') {
+                if line.contains("exit") {
+                    break;
+                }
+                run(&line);
+            }
         }
         ShellMode::Interactive => loop {
             print!("witsshell> ");
@@ -48,7 +53,7 @@ fn main() {
                 break;
             }
 
-            println!("{}", line);
+            run(&line);
         },
     }
 }
