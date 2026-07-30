@@ -1,0 +1,1 @@
+./target/debug/witsshell_rust tests/13.in INPUT_DIR/13.in

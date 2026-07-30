@@ -1,0 +1,3 @@
+[!]Usage:
+	Interactive Mode: ./witsshell
+	Batch Mode: ./witsshell <path_to_file>

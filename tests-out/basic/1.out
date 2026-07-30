@@ -1,0 +1,8 @@
+Cargo.lock
+Cargo.toml
+src
+target
+test-witsshell.sh
+tester
+tests
+tests-out
