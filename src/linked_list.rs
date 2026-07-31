@@ -46,8 +46,8 @@ impl SinglyLinkedList {
         Some(old_head.value)
     }
 
-    pub fn size(&self) -> &u32 {
-        &self.size
+    pub fn size(&self) -> u32 {
+        self.size
     }
 
     pub fn to_vec(&mut self) -> Vec<String> {
@@ -61,6 +61,12 @@ impl SinglyLinkedList {
         result
     }
 
+    pub fn clear(&mut self) {
+        while self.size != 0 {
+            self.pop_front();
+        }
+    }
+
     pub fn print(&self) {
         let mut current = &self.head;
         while let Some(node) = current {
@@ -68,6 +74,16 @@ impl SinglyLinkedList {
             current = &node.next;
         }
         println!("[nil]");
+    }
+
+    pub fn clone(&self) -> SinglyLinkedList {
+        let mut copy = SinglyLinkedList::new();
+        let mut current = &self.head;
+        while let Some(node) = current {
+            copy.push_back(node.value.clone());
+            current = &node.next;
+        }
+        copy
     }
 }
 

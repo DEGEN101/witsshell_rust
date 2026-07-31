@@ -3,17 +3,19 @@ use std::io::{Read, Write, stdin, stdout};
 use std::process::exit;
 use std::{env, process};
 
-use witsshell_rust::{ShellMode, run};
+use witsshell_rust::linked_list::SinglyLinkedList;
+use witsshell_rust::{ShellMode, invoke_error, run};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
 
     if args.len() > 2 {
-        eprintln!("[!]Usage:");
-        eprintln!("\tInteractive Mode: ./witsshell");
-        eprintln!("\tBatch Mode: ./witsshell <path_to_file>");
+        invoke_error();
         exit(1);
     }
+
+    let mut path = SinglyLinkedList::new();
+    path.push_back(String::from("/bin/"));
 
     let mode = if args.len() == 2 {
         ShellMode::Batch
@@ -24,20 +26,19 @@ fn main() {
     match mode {
         ShellMode::Batch => {
             let filename = &args[1];
-            let mut file = File::open(&filename).unwrap_or_else(|error| {
-                println!("[!] Failed to open '{}': {}", filename, error);
+            let mut file = File::open(&filename).unwrap_or_else(|_| {
+                invoke_error();
                 process::exit(1);
             });
 
             let mut contents = String::new();
-            file.read_to_string(&mut contents)
-                .expect("[!] Something went wrong while reading file");
+            file.read_to_string(&mut contents).unwrap_or_else(|_| {
+                invoke_error();
+                process::exit(1);
+            });
 
             for line in contents.split('\n') {
-                if line.contains("exit") {
-                    break;
-                }
-                run(&line);
+                run(&line, &mut path);
             }
         }
         ShellMode::Interactive => loop {
@@ -49,11 +50,7 @@ fn main() {
                 .read_line(&mut line)
                 .expect("[!] Issue reading line");
 
-            if line.contains("exit") {
-                break;
-            }
-
-            run(&line);
+            run(&line, &mut path);
         },
     }
 }
