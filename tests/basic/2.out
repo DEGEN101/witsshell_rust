@@ -3,4 +3,5 @@ bf_interpreter
 meald_solver
 minigrep
 minisat
+multi_threading
 witsshell_rust

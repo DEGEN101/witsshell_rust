@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::{Read, Write, stdin, stdout};
 use std::process::exit;
+use std::sync::{Arc, RwLock};
 use std::{env, process};
 
 use witsshell_rust::linked_list::SinglyLinkedList;
@@ -14,8 +15,9 @@ fn main() {
         exit(1);
     }
 
-    let mut path = SinglyLinkedList::new();
-    path.push_back(String::from("/bin/"));
+    let mut paths = SinglyLinkedList::new();
+    paths.push_back(String::from("/bin/"));
+    let paths = Arc::new(RwLock::new(paths));
 
     let mode = if args.len() == 2 {
         ShellMode::Batch
@@ -25,8 +27,7 @@ fn main() {
 
     match mode {
         ShellMode::Batch => {
-            let filename = &args[1];
-            let mut file = File::open(&filename).unwrap_or_else(|_| {
+            let mut file = File::open(&args[1]).unwrap_or_else(|_| {
                 invoke_error();
                 process::exit(1);
             });
@@ -38,7 +39,7 @@ fn main() {
             });
 
             for line in contents.split('\n') {
-                run(&line, &mut path);
+                run(&line, Arc::clone(&paths));
             }
         }
         ShellMode::Interactive => loop {
@@ -50,7 +51,7 @@ fn main() {
                 .read_line(&mut line)
                 .expect("[!] Issue reading line");
 
-            run(&line, &mut path);
+            run(&line, Arc::clone(&paths));
         },
     }
 }
